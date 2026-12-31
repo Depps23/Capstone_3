@@ -31,6 +31,4 @@ Dim_StoreLocations[Store ID] (1) → Fact_Sales[Store ID] (*)
 Dashboard Pages & Key Visuals
 Page 1 — Executive Sales Overview: KPI cards, Sales Trend over Time (Line Chart), Sales by Category (Bar/Column Chart), Relative Sales by State: NY vs. CT (Donut Chart), and Year / State / Sales Channel slicers.
 Page 2 — Top-Selling Books & Store Deep Dive: Top-Selling General Books (Titles & Authors, excluding Textbooks), Store Location leaderboard (NY & CT), and Online vs. In-Store channel comparison.
-Video Walkthrough
 
-(Add your 10-minute demo video link here before final submission)
