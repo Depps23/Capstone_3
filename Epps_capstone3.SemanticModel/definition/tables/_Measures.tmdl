@@ -1,0 +1,88 @@
+table _Measures
+	lineageTag: af3a9619-03fa-4421-82cf-1829530d7d8b
+
+	measure 'Total Sales' = SUM(Fact_Sales[Sale Amount])
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 10b4c69b-978f-4845-a880-ad46a290bb3b
+
+	measure 'Total Transactions' = COUNTROWS(Fact_Sales)
+		formatString: #,0
+		lineageTag: 4cd97cbb-d5a1-4c15-b997-553c06b16706
+
+	measure 'Avg Transaction Value' = DIVIDE([Total Sales], [Total Transactions], 0)
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 0e970755-32aa-4082-b8f8-3100956ab03d
+
+	measure 'In-Store Sales' = CALCULATE([Total Sales], Fact_Sales[Sales Channel] = "In-Store")
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 93c30132-a608-435e-9785-35bc21154983
+
+	measure 'Online Sales' = CALCULATE([Total Sales], Fact_Sales[Sales Channel] = "Online")
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 267d5135-22ef-4cbf-9871-dd9cd445b631
+
+	measure 'Online Share %' = DIVIDE([Online Sales], [Total Sales], 0)
+		formatString: 0.0%
+		lineageTag: 4f29a576-ff28-4ed2-b48a-9cecaaacd44f
+
+	measure '% of Total Sales' = DIVIDE([Total Sales], CALCULATE([Total Sales], ALL(Dim_State[State])), 0)
+		formatString: 0.0%
+		lineageTag: 155b05e3-492d-4ccc-ad7c-ad746f80f5de
+
+	measure 'Prior Year Sales' = CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: b2d403ba-9a2e-4212-a012-39aa3ba0a0d1
+
+	measure 'YoY Sales Growth' = [Total Sales] - [Prior Year Sales]
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: ae4a0db8-f5e8-479a-a2d9-eb373abe3721
+
+	measure 'YoY Sales Growth %' = DIVIDE([YoY Sales Growth], [Prior Year Sales], 0)
+		formatString: 0.0%
+		lineageTag: 16a93a35-cb2f-4dbc-a211-2950e98ff9cb
+
+	measure 'General Book Sales' = CALCULATE([Total Sales], KEEPFILTERS(Dim_Products[Category] = "Books (General)"))
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: cd55f585-1241-43f6-96e6-b52135ba103f
+
+	measure 'General Book Transactions' = CALCULATE([Total Transactions], KEEPFILTERS(Dim_Products[Category] = "Books (General)"))
+		formatString: #,0
+		lineageTag: eeb618ed-def8-42f9-a357-b36b0d67df4c
+
+	measure 'Top 10 General Book Sales' =
+			VAR CurrentSales = [General Book Sales]
+			VAR BookRank =
+			    RANKX(
+			        FILTER(
+			            ALLSELECTED(Dim_Products[Title & Author]),
+			            NOT ISBLANK([General Book Sales])
+			        ),
+			        [General Book Sales],
+			        ,
+			        DESC,
+			        DENSE
+			    )
+			RETURN
+			    IF(NOT ISBLANK(CurrentSales) && BookRank <= 10, CurrentSales)
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 85b9665a-df54-4247-b4b7-50d4e5540e1d
+
+	measure 'Est. Shipping Cost (2%)' = [Online Sales] * 0.02
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: bb2f2fa5-4985-4bf5-aa7d-726fb8890f7a
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: d995ce67-8106-4298-9017-aaf0c4d7ccf0
+		summarizeBy: none
+		sourceColumn: Column1
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table(type table [Column1 = nullable text], {{null}})
+				in
+				    Source
+

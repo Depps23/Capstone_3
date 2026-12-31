@@ -1,0 +1,107 @@
+table Dim_Date
+	lineageTag: 46fc1102-9c00-48a3-8b89-42f2444f7f8c
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 871bcee3-4de8-47e6-85ab-6172660cbf2f
+		summarizeBy: none
+		sourceColumn: Date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: 0785e6dd-1edd-4551-9dad-b42ced38daa1
+		summarizeBy: none
+		sourceColumn: Year
+
+	column Quarter
+		dataType: string
+		lineageTag: 61af655b-c4f4-4c7c-ab03-43450a89305f
+		summarizeBy: none
+		sourceColumn: Quarter
+
+	column 'Month of Year Number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 2747f221-bbfb-4f97-bc57-eb7e4393d415
+		summarizeBy: none
+		sourceColumn: Month of Year Number
+
+	column 'Month of year'
+		dataType: string
+		lineageTag: 5890f208-c500-4ef6-af32-d34da2acc52f
+		summarizeBy: none
+		sourceColumn: Month of year
+		sortByColumn: 'Month of Year Number'
+
+	column 'Day of Month'
+		dataType: int64
+		formatString: 0
+		lineageTag: 66562524-6982-42a8-9087-56c512c18bb2
+		summarizeBy: none
+		sourceColumn: Day of Month
+
+	column 'Day of Week number'
+		dataType: int64
+		formatString: 0
+		lineageTag: 64a101fa-f849-4f51-bec8-bcfbb20824d8
+		summarizeBy: none
+		sourceColumn: Day of Week number
+
+	column 'Day of week'
+		dataType: string
+		lineageTag: 39c243dd-3f63-4fed-9a32-3dfd57f23274
+		summarizeBy: none
+		sourceColumn: Day of week
+		sortByColumn: 'Day of Week number'
+
+	column CalendarMonth
+		dataType: int64
+		formatString: 0
+		lineageTag: 0eae3fb5-6d24-4655-a5c7-62e597b09928
+		summarizeBy: none
+		sourceColumn: CalendarMonth
+
+	column Period
+		dataType: string
+		lineageTag: 2929442b-2835-46f2-b21d-39cb87fc2287
+		summarizeBy: none
+		sourceColumn: Period
+		sortByColumn: CalendarMonth
+
+	partition Dim_Date = m
+		mode: import
+		source =
+				// Query Name: Dim_Date
+				// Upgraded from M_DateTableExpression.txt for EmporiUm (2022–2025)
+				// After loading into Power BI:
+				//   1. Right-click Dim_Date -> "Mark as date table" -> select [Date]
+				//   2. Select [Month of year] -> Sort by column -> [Month of Year Number]
+				//   3. Select [Period] -> Sort by column -> [CalendarMonth]
+				//   4. Select [Day of week] -> Sort by column -> [Day of Week number]
+				
+				let
+				    StartDate = #date(2022, 1, 1),
+				    EndDate = #date(2025, 12, 31),
+				    // +1 ensures EndDate (Dec 31, 2025) is included
+				    NumberOfDays = Duration.Days(Duration.From(EndDate - StartDate)) + 1,
+				    Source = List.Dates(StartDate, NumberOfDays, #duration(1, 0, 0, 0)),
+				    TableFromList = Table.FromList(Source, Splitter.SplitByNothing(), {"Date"}),
+				    ChangeType = Table.TransformColumnTypes(TableFromList, {{"Date", type date}}),
+				    Year = Table.AddColumn(ChangeType, "Year", each Date.Year([Date]), Int64.Type),
+				    Quarter = Table.AddColumn(Year, "Quarter", each "Q" & Number.ToText(Date.QuarterOfYear([Date])), type text),
+				    MonthOfYearNumber = Table.AddColumn(Quarter, "Month of Year Number", each Date.Month([Date]), Int64.Type),
+				    MonthOfYearName = Table.AddColumn(MonthOfYearNumber, "Month of year", each Date.ToText([Date], "MMMM"), type text),
+				    DayOfMonth = Table.AddColumn(MonthOfYearName, "Day of Month", each Date.Day([Date]), Int64.Type),
+				    DayOfWeekNumber = Table.AddColumn(DayOfMonth, "Day of Week number", each Date.DayOfWeek([Date]), Int64.Type),
+				    DayOfWeekName = Table.AddColumn(DayOfWeekNumber, "Day of week", each Date.ToText([Date], "dddd"), type text),
+				    PeriodNumber = Table.AddColumn(DayOfWeekName, "CalendarMonth", each Int64.From(Date.ToText([Date], "yyyyMM")), Int64.Type),
+				    Period = Table.AddColumn(PeriodNumber, "Period", each Date.ToText([Date], "MMM") & "-" & Date.ToText([Date], "yy"), type text)
+				in
+				    Period
+

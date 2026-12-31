@@ -1,0 +1,69 @@
+// =============================================================================
+// EmporiUm East Region (NY & CT) — Core DAX Measures
+// Stored inside the dedicated _Measures table in Epps_capstone3.pbip
+// =============================================================================
+
+Total Sales =
+SUM(Fact_Sales[Sale Amount])
+
+Total Transactions =
+COUNTROWS(Fact_Sales)
+
+Avg Transaction Value =
+DIVIDE([Total Sales], [Total Transactions], 0)
+
+In-Store Sales =
+CALCULATE([Total Sales], Fact_Sales[Sales Channel] = "In-Store")
+
+Online Sales =
+CALCULATE([Total Sales], Fact_Sales[Sales Channel] = "Online")
+
+Online Share % =
+DIVIDE([Online Sales], [Total Sales], 0)
+
+% of Total Sales =
+DIVIDE(
+    [Total Sales],
+    CALCULATE([Total Sales], ALL(Dim_State[State])),
+    0
+)
+
+Prior Year Sales =
+CALCULATE([Total Sales], SAMEPERIODLASTYEAR(Dim_Date[Date]))
+
+YoY Sales Growth =
+[Total Sales] - [Prior Year Sales]
+
+YoY Sales Growth % =
+DIVIDE([YoY Sales Growth], [Prior Year Sales], 0)
+
+General Book Sales =
+CALCULATE(
+    [Total Sales],
+    KEEPFILTERS(Dim_Products[Category] = "Books (General)")
+)
+
+General Book Transactions =
+CALCULATE(
+    [Total Transactions],
+    KEEPFILTERS(Dim_Products[Category] = "Books (General)")
+)
+
+Top 10 General Book Sales =
+VAR CurrentSales = [General Book Sales]
+VAR BookRank =
+    RANKX(
+        FILTER(
+            ALLSELECTED(Dim_Products[Title & Author]),
+            NOT ISBLANK([General Book Sales])
+        ),
+        [General Book Sales],
+        ,
+        DESC,
+        DENSE
+    )
+RETURN
+    IF(NOT ISBLANK(CurrentSales) && BookRank <= 10, CurrentSales)
+
+Est. Shipping Cost (2%) =
+[Online Sales] * 0.02

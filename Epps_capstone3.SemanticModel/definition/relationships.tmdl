@@ -1,0 +1,16 @@
+relationship rel_FactSales_DimDate
+	fromColumn: Fact_Sales.'Transaction Date'
+	toColumn: Dim_Date.Date
+
+relationship rel_FactSales_DimProducts
+	fromColumn: Fact_Sales.'Prod Num'
+	toColumn: Dim_Products.'Prod Num'
+
+relationship rel_FactSales_DimState
+	fromColumn: Fact_Sales.State
+	toColumn: Dim_State.State
+
+relationship rel_FactSales_DimStoreLocations
+	fromColumn: Fact_Sales.'Store ID'
+	toColumn: Dim_StoreLocations.'Store ID'
+
