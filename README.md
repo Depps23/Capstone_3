@@ -35,4 +35,3 @@ All data preparation was performed reproducibly in Power Query:
 2. **Page 2 — Top-Selling Books & Store Deep Dive:** Top-Selling General Books (Titles & Authors, **excluding Textbooks**), Store Location leaderboard (NY & CT), and Online vs. In-Store channel comparison.
 
 ## Video Walkthrough
-*(Add your 10-minute demo video link here before final submission)*
